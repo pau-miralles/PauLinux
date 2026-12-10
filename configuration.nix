@@ -14,16 +14,16 @@
     kernelModules = [ "ntsync" ]; # For Wires
     kernelPackages = pkgs.linuxPackages_latest;
     kernelParams = [
-    "quiet"                       # Reduces kernel output
-    "systemd.show_status=auto"    # ONLY show systemd status if a service fails or is slow
-    "rd.systemd.show_status=auto" # Same as above, but for the very start (initrd)
-    "rd.udev.log_level=3"         # Keep udev quiet unless it breaks
-    "udev.log_priority=3"
-    "8250.nr_uarts=0"             # Fixes the 3s serial port timeout
-    "tpm_tis.interrupts=0"        # Fixes TPM wait
-    "tpm.tpm_do_selftest=0"       # Skips TPM test
-    "amdgpu.fastboot=1"           # Skips flicker/logo transitions
-    "fbcon=nodefer"               # Tells the kernel to take the screen immediately
+      "quiet"                       # Reduces kernel output
+      "systemd.show_status=auto"    # ONLY show systemd status if a service fails or is slow
+      "rd.systemd.show_status=auto" # Same as above, but for the very start (initrd)
+      "rd.udev.log_level=3"         # Keep udev quiet unless it breaks
+      "udev.log_priority=3"
+      "8250.nr_uarts=0"             # Fixes the 3s serial port timeout
+      "tpm_tis.interrupts=0"        # Fixes TPM wait
+      "tpm.tpm_do_selftest=0"       # Skips TPM test
+      "amdgpu.fastboot=1"           # Skips flicker/logo transitions
+      "fbcon=nodefer"               # Tells the kernel to take the screen immediately
     ];
     blacklistedKernelModules = [
       "sp5100_tco"
@@ -128,11 +128,11 @@
   services.udisks2.enable = true;
   security.polkit.extraConfig = ''
     polkit.addRule(function(action, subject) {
-      if ((action.id == "org.freedesktop.udisks2.filesystem-mount-system" ||
-           action.id == "org.freedesktop.udisks2.filesystem-mount") &&
+        if ((action.id == "org.freedesktop.udisks2.filesystem-mount-system" ||
+          action.id == "org.freedesktop.udisks2.filesystem-mount") &&
           subject.isInGroup("wheel")) {
-        return polkit.Result.YES;
-      }
+          return polkit.Result.YES;
+        }
     });
   '';
 
@@ -195,9 +195,15 @@
   security.sudo.extraRules = [
     {
       users = [ "pau" ];
-      commands =[
-        { command = "/run/current-system/specialisation/light/bin/switch-to-configuration"; options = [ "NOPASSWD" ]; }
-        { command = "/nix/var/nix/profiles/system/bin/switch-to-configuration"; options = [ "NOPASSWD" ]; }
+      commands = [
+        {
+          command = "/run/current-system/specialisation/light/bin/switch-to-configuration";
+          options = [ "NOPASSWD" ];
+        }
+        {
+          command = "/nix/var/nix/profiles/system/bin/switch-to-configuration";
+          options = [ "NOPASSWD" ];
+        }
       ];
     }
   ];

@@ -1,7 +1,15 @@
 --========================== TRANSPARENCY ==========================--
 local function clear_bg()
   local bgs, get_hl, set_hl = {}, vim.api.nvim_get_hl, vim.api.nvim_set_hl
-  for _, g in ipairs({"NormalFloat", "Pmenu", "TelescopeNormal", "SignColumn", "EndOfBuffer"}) do
+  for _, g in ipairs({
+    -- "Normal",
+    -- "NormalNC",
+    "NormalFloat",
+    "Pmenu",
+    "TelescopeNormal",
+    "SignColumn",
+    "EndOfBuffer",
+  }) do
     local h = get_hl(0, {name=g, link=false})
     if h.bg then bgs[h.bg] = true end
     if h.ctermbg then bgs[h.ctermbg] = true end
@@ -14,14 +22,23 @@ local function clear_bg()
     end
   end
 
-  for p, l in pairs({ModeNormal="CursorLineNr", ModeInsert="String", ModeVisual="Visual", ModeCommand="DiffAdd", DevInfo="Constant", Fileinfo="Directory", Filename="Normal"}) do
+  for p, l in pairs({
+    ModeNormal = "CursorLineNr",
+    ModeInsert = "String",
+    ModeVisual = "Visual",
+    ModeCommand = "DiffAdd",
+    DevInfo = "Constant",
+    Fileinfo = "Directory",
+    Filename = "Normal",
+  }) do
     local h = get_hl(0, {name=l, link=false})
     h.bg, h.ctermbg = "NONE", "NONE"; set_hl(0, "MiniStatusline"..p, h)
   end
+  local src = vim.api.nvim_get_hl(0, { name = "CursorLine", link = false })
+  set_hl(0, "ColorColumn", { bg = src.bg, ctermbg = src.ctermbg })
 end
 local cb = function() vim.schedule(clear_bg) end
 vim.api.nvim_create_autocmd({"ColorScheme", "VimEnter"}, {callback=cb})
-vim.api.nvim_create_autocmd("User", {pattern="VeryLazy", callback=cb})
 clear_bg()
 
 --========================= BASIC SETTINGS =========================--
@@ -32,13 +49,14 @@ vim.o.wrap = false           -- Set nowrap
 vim.o.linebreak = true       -- Wrap at word boundaries (no mid-word splits)
 vim.o.breakindent = true     -- Preserve indentation on wrapped lines
 vim.o.scrolloff = 10         -- Keep 10 lines above/below cursor
-vim.o.sidescrolloff = 10      -- Keep 5 columns left/right of cursor
+vim.o.sidescrolloff = 10      -- Keep 10 columns left/right of cursor
 vim.o.list = true            -- Show invisible characters
 vim.o.confirm = true         -- Ask to save instead of failing
 vim.o.inccommand = "split"   -- Live substitution preview
 vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' } -- Must use vim.opt for tables
 vim.o.autochdir = true       -- Change directory to current file's
 vim.o.termguicolors = true
+vim.o.updatetime = 250
 
 -- Indentation
 vim.o.tabstop = 4            -- Tab width
@@ -51,17 +69,17 @@ vim.o.ignorecase = true      -- Case insensitive search
 vim.o.smartcase = true       -- Case sensitive if uppercase in search
 
 -- Visual settings
-vim.o.winborder = 'single'              -- Global borders: none single double rounded solid shadow
-vim.o.signcolumn = "yes"                -- Always show sign column
-vim.o.completeopt = "menuone,noinsert"  -- Insert mode completion options
-vim.o.synmaxcol = 300                   -- Syntax highlighting limit
-vim.opt.fillchars = { eob = " " }       -- Hide ~ on empty lines
-vim.o.cmdheight = 0                     -- Hides the command line when not in use
+vim.o.winborder = 'single'        -- Global borders: none single double rounded solid shadow
+vim.o.signcolumn = "yes"          -- Always show sign column
+vim.o.synmaxcol = 300             -- Syntax highlighting limit
+vim.opt.fillchars = { eob = " " } -- Hide ~ on empty lines
+vim.o.cmdheight = 0               -- Hides the command line when not in use
+vim.o.completeopt = "menuone,noinsert,fuzzy" -- Insert mode completion options
 
 -- File handling
-vim.opt.undofile = true
-vim.opt.swapfile = true
-vim.opt.directory = vim.fn.stdpath("state") .. "/swap//"
+vim.o.undofile = true
+vim.o.swapfile = true
+vim.o.directory = vim.fn.stdpath("state") .. "/swap//"
 vim.opt.shortmess:append("A") -- No annoying popup
 
 -- Behavior settings
@@ -72,7 +90,7 @@ vim.schedule(function() vim.opt.clipboard:append("unnamedplus") end)
 -- Folding settings
 vim.o.foldmethod = "expr"
 vim.o.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-vim.opt.foldtext = ""
+vim.o.foldtext = ""
 vim.o.foldlevelstart = 99
 vim.o.foldenable = true
 
@@ -98,18 +116,26 @@ vim.keymap.set('n', '<S-l>', '<cmd>bnext<CR>', { desc = 'Next buffer' })
 vim.keymap.set('n', '<S-h>', '<cmd>bprevious<CR>', { desc = 'Previous buffer' })
 vim.keymap.set("x", "p", '"_dP', { desc = "Paste without replacing clipboard" })
 vim.keymap.set({ "n", "v" }, "<leader>d", '"_d', { desc = "Delete without yanking" })
-vim.keymap.set("n", "<leader>sw", "<cmd>set wrap<CR>", { desc = "Enable line wrap" })
-vim.keymap.set("n", "<leader>sn", "<cmd>set nowrap<CR>", { desc = "Disable line wrap" })
 vim.keymap.set("n", "<leader>ss", "[s1z=``", { desc = "Fix previous misspelled word" })
 vim.keymap.set("i", "<C-c>", "<Esc>[s1z=``i", { desc = "Fix previous misspelled word", })
-vim.keymap.set("n", "j", "gj")
-vim.keymap.set("n", "k", "gk")
+vim.keymap.set({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true })
+vim.keymap.set({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { expr = true })
 vim.keymap.set("n", "0", function()
   return vim.wo.wrap and "g0" or "0"
 end, { expr = true, silent = true })
+
 vim.keymap.set("n", "$", function()
   return vim.wo.wrap and "g$" or "$"
 end, { expr = true, silent = true })
+
+vim.keymap.set("n", "<leader>sw", function()
+  vim.wo.wrap = not vim.wo.wrap
+end, { desc = "Toggle wrap" })
+
+vim.keymap.set("n", "<leader>l", function()
+  vim.wo.colorcolumn = vim.wo.colorcolumn == "100" and "" or "100"
+end, { desc = "Toggle column guide" })
+
 vim.cmd('packadd nvim.undotree')
 vim.keymap.set('n', '<leader>u', '<cmd>Undotree<CR>', { desc = 'Undotree' })
 -- Open terminal
@@ -123,21 +149,25 @@ end, { desc = 'Terminal' })
 vim.keymap.set('n', '<leader>r', function()
   vim.cmd('write')
   local ft = vim.bo.filetype
-  local file = vim.fn.shellescape(vim.api.nvim_buf_get_name(0))
-  local filepath = vim.api.nvim_buf_get_name(0)
-  local dir = vim.fn.fnamemodify(filepath, ':h')
-  local cmd = nil
+  local path = vim.api.nvim_buf_get_name(0)
+  local dir = vim.fn.fnamemodify(path, ':h')
+  local q = vim.fn.shellescape
+  local cmd
 
   if ft == 'python' then
-    cmd = 'python3 ' .. file
+    cmd = 'python3 ' .. q(path)
   elseif ft == 'java' then
-    cmd = 'java ' .. file
+    cmd = 'java ' .. q(path)
   elseif ft == 'cpp' then
-    if vim.fn.filereadable(dir .. '/in.txt') == 1 then
-      cmd = 'clear && g++ -O3 *.cpp -o solution && ./solution < in.txt; rm -f solution'
-    else
-      cmd = 'clear && g++ -O3 ' .. file .. ' -o solution && ./solution; rm -f solution'
-    end
+    local input = dir .. '/in.txt'
+    local output = dir .. '/solution'
+    local has_input = vim.fn.filereadable(input) == 1
+
+    vim.notify(has_input and 'Using in.txt for input' or 'No in.txt; terminal input is available')
+
+    cmd = ('cd %s && g++ -O3 %s -o %s && %s%s; status=$?; rm -f %s; exit "$status"')
+      :format(q(dir), q(path), q(output), q(output),
+        has_input and (' < ' .. q(input)) or '', q(output))
   else
     vim.notify('Unsupported filetype: ' .. ft, vim.log.levels.ERROR)
     return
@@ -178,12 +208,18 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 
 -- Remove extra spaces
 vim.api.nvim_create_autocmd("BufWritePre", {
+  group = augroup,
   pattern = "*",
-  command = [[%s/\s\+$//e]],
+  callback = function()
+    if vim.bo.filetype ~= "markdown" then
+      vim.cmd([[%s/\s\+$//e]])
+    end
+  end,
 })
 
 -- LaTeX text styles
 vim.api.nvim_create_autocmd("FileType", {
+  group = augroup,
   pattern = "tex",
   callback = function()
     local opts = { buffer = true, silent = true }
@@ -235,11 +271,16 @@ if vim.env.TMUX ~= nil then
 end
 
 -- Sync Zathura scroll to cursor position
-vim.o.updatetime = 250
 vim.api.nvim_create_autocmd("CursorHold", {
+  group = augroup,
   pattern = "*.tex",
   callback = function()
-    local check_compiling = "exists('b:vimtex') && has_key(b:vimtex, 'compiler') && has_key(b:vimtex.compiler, 'is_running') ? b:vimtex.compiler.is_running() : 0"
+    local check_compiling = table.concat({
+      "exists('b:vimtex') &&",
+      "has_key(b:vimtex, 'compiler') &&",
+      "has_key(b:vimtex.compiler, 'is_running')",
+      "? b:vimtex.compiler.is_running() : 0",
+    }, " ")
     local is_compiling = vim.fn.eval(check_compiling)
     if is_compiling == 1 then
       pcall(vim.fn["vimtex#view#view"])
@@ -260,12 +301,8 @@ vim.pack.add({
   "https://github.com/lervag/vimtex",
   "https://github.com/let-def/texpresso.vim",
   "https://github.com/L3MON4D3/LuaSnip",
-  "https://github.com/m4xshen/hardtime.nvim",
-  "https://github.com/rcarriga/nvim-notify",
 })
-vim.notify = require("notify")
 
-require('hardtime').setup()
 require('gitsigns').setup()
 require('tiny-inline-diagnostic').setup()
 require('mini.icons').setup()
@@ -374,26 +411,26 @@ minifiles.setup({
     preview = true,
   },
 })
-vim.keymap.set("n", "<leader>e", function() minifiles.open(vim.api.nvim_buf_get_name(0), true) end, { desc = "File Explorer" })
+vim.keymap.set("n", "<leader>e", function()
+  minifiles.open(vim.api.nvim_buf_get_name(0), true)
+end, { desc = "File Explorer" })
 vim.keymap.set("n", "<leader><space>", "<cmd>Pick files<cr>", { desc = "Find Files" })
 vim.keymap.set("n", "<leader>f", "<cmd>Pick grep_live<cr>", { desc = "Live Grep" })
 vim.keymap.set("n", "<leader>m", "<Cmd>lua MiniMap.toggle()<CR>", { desc = "Map" })
 vim.keymap.set("n", "<leader>bb", "<cmd>Pick buffers<cr>", { desc = "Show Buffers" })
 
-vim.keymap.set("n", "<c-h>", "<cmd><C-U>TmuxNavigateLeft<cr>")
-vim.keymap.set("n", "<c-j>", "<cmd><C-U>TmuxNavigateDown<cr>")
-vim.keymap.set("n", "<c-k>", "<cmd><C-U>TmuxNavigateUp<cr>")
-vim.keymap.set("n", "<c-l>", "<cmd><C-U>TmuxNavigateRight<cr>")
-
 local pers = require("persistence")
 pers.setup()
 vim.keymap.set("n", "<leader>ps", function() pers.load() end, { desc = "Restore Session" })
 vim.keymap.set("n", "<leader>pS", function() pers.select() end, { desc = "Select Session" })
-vim.keymap.set("n", "<leader>pl", function() pers.load({ last = true }) end, { desc = "Restore Last Session" })
-vim.keymap.set("n", "<leader>pd", function() pers.stop() end, { desc = "Don't Save Current Session" })
+vim.keymap.set("n", "<leader>pl", function() pers.load({ last = true })
+  end, { desc = "Restore Last Session" })
+vim.keymap.set("n", "<leader>pd", function()pers.stop()
+  end, { desc = "Don't Save Current Session" })
 
 require("flash").setup({ modes = { char = { enabled = false } } })
-vim.keymap.set({ "n", "x", "o" }, "f", function() require("flash").jump() end, { desc = "Flash Jump" })
+vim.keymap.set({ "n", "x", "o" }, "f", function() require("flash").jump()
+  end, { desc = "Flash Jump" })
 
 vim.lsp.enable({
   'pyright',
@@ -424,7 +461,7 @@ local fmt = require("luasnip.extras.fmt").fmt
 local rep = require("luasnip.extras").rep
 local line_begin = require("luasnip.extras.expand_conditions").line_begin
 -- Enable Autosnippets
-ls.config.set_config({
+ls.setup({
   enable_autosnippets = true,
   updateevents = "TextChanged,TextChangedI",
 })
@@ -463,7 +500,6 @@ ls.add_snippets("java", {
 ls.add_snippets("cpp", {
   s("cin", fmt("cin >> {};", { i(1) })),
   s("cou", fmt("cout << {} << '\\n';", { i(1) })),
-  s("\\n", t("'\\n';")),
 
   s("plan", {
     t({
@@ -494,24 +530,15 @@ ls.add_snippets("cpp", {
 
 -- Context Helper: Only trigger certain snippets in math mode
 local function in_mathzone()
-  -- Try to use Treesitter
-  local has_ts, ts = pcall(require, "vim.treesitter")
-  if has_ts then
-    local node = ts.get_node({ ignore_injections = false })
-    while node do
-      if node:type() == "inline_formula" or node:type() == "displayed_equation" or node:type() == "math_environment" then
-        return true
-      end
-      node = node:parent()
-    end
-    if node then return false end -- Treesitter is active, but we are not in a math node
-  end
-  -- Fallback to VimTeX's traditional syntax engine if Treesitter fails or isn't active
   return vim.fn["vimtex#syntax#in_mathzone"]() == 1
 end
--- Helper to quickly define math autosnippets that trigger inside words (UltiSnips `iA`)
+
 local function math_i(trig, nodes)
-  return s({ trig = trig, snippetType = "autosnippet", wordTrig = false }, nodes, { condition = in_mathzone })
+  return s(
+    { trig = trig, snippetType = "autosnippet", wordTrig = false },
+    nodes,
+    { condition = in_mathzone }
+  )
 end
 
 -- LaTeX SNIPPETS
@@ -547,9 +574,9 @@ ls.add_snippets("tex", {
   math_i("@b", t("\\beta ")),
   math_i("@g", t("\\gamma ")),
   math_i("@d", t("\\delta ")),
-  math_i("@e", t("\\epsilon ")),
+  math_i("@e", t("\\varepsilon ")),
   math_i("@l", t("\\lambda ")),
-  math_i("@p", t("\\varphi: ")),
+  math_i("@p", t("\\varphi ")),
   -- Auto-subscript: a1 -> a_1
   s({ trig = "([a-zA-Z])(%d)", trigEngine = "pattern", snippetType = "autosnippet", wordTrig = false },
     f(function(_, snip)

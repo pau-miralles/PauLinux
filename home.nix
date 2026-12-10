@@ -1,10 +1,14 @@
 { config, pkgs, lib, inputs, ... }:
 let
   inherit (config.lib.formats.rasi) mkLiteral;
-  rofi-power = pkgs.writeShellScriptBin "rofi-power" (builtins.readFile ./config/rofi-power.sh);
-  rofi-wlsunset = pkgs.writeShellScriptBin "rofi-wlsunset" (builtins.readFile ./config/rofi-wlsunset.sh);
-  toggle-theme = pkgs.writeShellScriptBin "toggle-theme" (builtins.readFile ./config/toggle-theme.sh);
-  low-battery-warning = pkgs.writeShellScriptBin "low-battery-warning" (builtins.readFile ./config/low-battery-warning.sh);
+  rofi-power = pkgs.writeShellScriptBin "rofi-power"
+    (builtins.readFile ./config/rofi-power.sh);
+  rofi-wlsunset = pkgs.writeShellScriptBin "rofi-wlsunset"
+    (builtins.readFile ./config/rofi-wlsunset.sh);
+  toggle-theme = pkgs.writeShellScriptBin "toggle-theme"
+    (builtins.readFile ./config/toggle-theme.sh);
+  low-battery-warning = pkgs.writeShellScriptBin "low-battery-warning"
+    (builtins.readFile ./config/low-battery-warning.sh);
   colors = config.lib.stylix.colors.withHashtag;
 in
 {
@@ -94,8 +98,10 @@ in
   };
 
   xdg.configFile = {
-    "tmuxp".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.nixos-config/config/tmuxp";
-    "mango".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.nixos-config/config/mango";
+    "tmuxp".source = config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/.nixos-config/config/tmuxp";
+    "mango".source = config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/.nixos-config/config/mango";
     "base00".text = colors.base00;
     "yazi/theme.toml".text = ''
       [tabs]
@@ -117,7 +123,7 @@ in
     '';
   };
 
-programs.foot = {
+  programs.foot = {
     enable = true;
     settings = {
       scrollback.lines = 1000;
@@ -241,7 +247,15 @@ programs.foot = {
       v = "nvim";
       a = "tmux new -A -s a";
       fetch = "$HOME/.nixos-config/config/fetch.sh";
-      sync = "cd ~/.nixos-config/ && nix flake update && git add . && sudo nixos-rebuild switch --flake .#framework && sudo nix-collect-garbage && fwupdmgr refresh && fwupdmgr update";
+      sync = ''
+        cd ~/.nixos-config/ &&
+        nix flake update &&
+        git add . &&
+        sudo nixos-rebuild switch --flake .#framework &&
+        sudo nix-collect-garbage &&
+        fwupdmgr refresh &&
+        fwupdmgr update
+      '';
       btm = "btm --battery";
       tf = "tmuxp freeze";
     };
@@ -253,28 +267,29 @@ programs.foot = {
       export EDITOR='nvim'
       # Tmux function:
       tm() {
-        if [ -z "$1" ]; then
-          tmux ls | bat --style=plain --language=TOML
-          echo .
-          eza -T $HOME/.nixos-config/config/tmuxp/ | tail -n +2
-        else
-          if tmuxp load "$1" --check 2>/dev/null || [ -f "$HOME/.nixos-config/config/tmuxp/$1.yaml" ]; then
-            tmuxp load "$1" -y
+          if [ -z "$1" ]; then
+              tmux ls | bat --style=plain --language=TOML
+              echo .
+              eza -T $HOME/.nixos-config/config/tmuxp/ | tail -n +2
           else
-            tmux new -A -s "$1"
+              if tmuxp load "$1" --check 2>/dev/null ||
+                  [ -f "$HOME/.nixos-config/config/tmuxp/$1.yaml" ]; then
+                  tmuxp load "$1" -y
+          else
+              tmux new -A -s "$1"
+              fi
           fi
-        fi
       }
       # Tmuxp freeze:
       tmf() { tmuxp freeze "$1" -o ~/.config/tmuxp/"$1".yaml; }
       # Yazi Function (Shell Wrapper)
       function y() {
-        local tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
-        yazi "$@" --cwd-file="$tmp"
-        if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
-          builtin cd -- "$cwd"
-        fi
-        rm -f -- "$tmp"
+          local tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+          yazi "$@" --cwd-file="$tmp"
+          if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
+              builtin cd -- "$cwd"
+          fi
+          rm -f -- "$tmp"
       }
     '';
   };

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 entries="󰖨  Auto\n  Off\n  Paper\n󰛨  Night\n󰖔  Midnight"
-selected=$(echo -e "$entries" | rofi -dmenu -i -p "Temperature" -theme-str 'window { width: 160px; } listview { lines: 5; }')
+selected=$(echo -e "$entries" |
+    rofi -dmenu -i -p "Temperature" -theme-str 'window { width: 160px; } listview { lines: 5; }')
 
 [ -z "$selected" ] && exit 0 # Exit if the user pressed Escape
 systemctl --user stop wlsunset.service wlsunset-manual.service 2>/dev/null
