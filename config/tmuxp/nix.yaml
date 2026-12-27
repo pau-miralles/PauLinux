@@ -6,7 +6,7 @@ windows:
     automatic-rename: false
   panes:
   - focus: 'true'
-    shell_command: nvim
+    shell_command: nvim -c 'lua require("persistence").load()'
   start_directory: /home/pau/.nixos-config
   window_name: nvim
 - layout: c7fe,125x34,0,0{62x34,0,0,7,62x34,63,0,9}

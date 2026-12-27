@@ -18,6 +18,4 @@ fi
 pkill -x .swaybg-wrapped 2>/dev/null
 setsid swaybg -c "$(cat "$HOME/.config/base00")" >/dev/null 2>&1 &
 
-pkill -9 -x .waybar-wrapped 2>/dev/null
-while pgrep -x .waybar-wrapped >/dev/null; do sleep 0.1; done
-setsid waybar >/dev/null 2>&1 &
+systemctl --user restart waybar

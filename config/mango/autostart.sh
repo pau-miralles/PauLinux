@@ -1,5 +1,6 @@
 swaybg -c "$(cat "$HOME/.config/base00")" &
-waybar &
+systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+systemctl --user start waybar.service
 swayidle -w timeout 300 'systemctl suspend' before-sleep \
     'waylock -fork-on-lock -init-color 0x000000 -input-color 0xFFFFFF -input-alt-color 0xFFFFFF' &
 low-battery-warning &

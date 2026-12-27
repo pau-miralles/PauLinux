@@ -1,0 +1,34 @@
+session_name: agenda
+windows:
+- focus: 'true'
+  layout: '{"V":2,"L":{"t":"p","w":132,"h":41,"x":0,"y":0,"a":true,"i":1,"I":"%19"}}'
+  options:
+    automatic-rename: false
+  panes:
+  - focus: 'true'
+    shell_command: nvim -c 'lua require("persistence").load()'
+  start_directory: /home/pau/progra/netbeans/AgendaDeContactesPauMiralles/src
+  window_name: nvim
+- layout: '{"V":2,"L":{"t":"p","w":132,"h":41,"x":0,"y":0,"a":true,"i":1,"I":"%21"}}'
+  options: {}
+  panes:
+  - focus: 'true'
+    shell_command: firefox ~/Downloads/enunciat.pdf && nix shell nixpkgs#ant
+  start_directory: /home/pau/progra/netbeans/AgendaDeContactesPauMiralles
+  window_name: ant
+- layout: '{"V":2,"L":{"t":"p","w":132,"h":41,"x":0,"y":0,"a":true,"i":1,"I":"%22"}}'
+  options:
+    automatic-rename: false
+  panes:
+  - focus: 'true'
+    shell_command: nvim -c 'lua require("persistence").load()'
+  start_directory: /home/pau/Downloads/EscripturaLectura/src/escripturalectura
+  window_name: exemple
+- layout: '{"V":2,"L":{"t":"p","w":132,"h":41,"x":0,"y":0,"a":true,"i":1,"I":"%23"}}'
+  options:
+    automatic-rename: false
+  panes:
+  - focus: 'true'
+    shell_command: nvim -c 'lua require("persistence").load()'
+  start_directory: /home/pau/progra/netbeans/AgendaDeContactesPauMiralles
+  window_name: urls.txt

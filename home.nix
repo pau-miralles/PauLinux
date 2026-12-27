@@ -86,7 +86,7 @@ in
       "image/png" = [ "mpv.desktop" ];
       "image/gif" = [ "mpv.desktop" ];
       "image/webp" = [ "mpv.desktop" ];
-      "image/svg+xml" = [ "mpv.desktop" ];
+      "image/svg+xml" = [ "firefox.desktop" ];
       "video/mp4" = [ "mpv.desktop" ];
       "video/webm" = [ "mpv.desktop" ];
       "video/x-matroska" = [ "mpv.desktop" ];
@@ -152,8 +152,6 @@ in
       bind C-l send-keys 'C-l'
       bind - display-popup -E -w 75% -h 75% "tmux new-session -A -s scratchpad"
       bind -n M-f resize-pane -Z
-      bind -n M-C-h previous-window
-      bind -n M-C-l next-window
 
       # Status Bar (vim-tpipeline)
       set -g status-style "bg=default,fg=#${config.lib.stylix.colors.base0A}"
@@ -228,10 +226,7 @@ in
       selection-clipboard = "clipboard";
       recolor = true;
       recolor-keephue = true;
-      recolor-lightcolor = lib.mkForce "#262423";
       search-hadjust = false;
-      highlight-color = lib.mkForce "rgba(220, 200, 200, 0.30)";
-      highlight-active-color = lib.mkForce "rgba(220, 170, 170, 0.40)";
     };
   };
 
@@ -250,7 +245,6 @@ in
       sync = ''
         cd ~/.nixos-config/ &&
         nix flake update &&
-        git add . &&
         sudo nixos-rebuild switch --flake .#framework &&
         sudo nix-collect-garbage &&
         fwupdmgr refresh &&
@@ -357,7 +351,6 @@ in
       '';
       extraConfig = ''
         ${builtins.readFile ./config/firefox/betterfox.js}
-        user_pref("browser.display.document_color_use", 2);
         user_pref("browser.display.background_color", "${colors.base00}");
         user_pref("browser.display.foreground_color", "${colors.base07}");
         user_pref("browser.anchor_color", "${colors.base05}");
@@ -439,7 +432,7 @@ in
 
   programs.waybar = {
     enable = true;
-    systemd.enable = false;
+    systemd.enable = true;
     settings = {
       mainBar = {
         layer = "top";

@@ -1,6 +1,6 @@
 /*==============================================================================================*
 
-  FoxOne 4.0.3 – userContent.css
+  FoxOne 4.1.7 – userContent.css
   Styles for browser content pages (new tab, home).
 
 *==============================================================================================*/
@@ -25,14 +25,24 @@
    * the category nav) takes --uc-border-radius instead. */
   --uc-rounded: 0;
   --uc-border-radius: 8px;
+
+  /* Literal about:blank in the palette's base colour instead of Firefox's
+   * compiled-in canvas colour. The fresh tab is a different document and
+   * is always painted, see BLANK PAGES. 1 = on, 0 = hands off.
+   * The colour is --uc-blank-filter in the PALETTE block, a retheme of
+   * --uc-color-base has to change it too. */
+  --uc-blank-canvas: 1;
 }
 
 /* Derived: the radius every in-content surface reads. Zero at the default
    --uc-rounded: 0, --uc-border-radius at 1. One value for everything, the
    stock page runs three (24/16/12 under Nova) and the whole point of the
-   toggle is one shape language shared with the chrome. */
+   toggle is one shape language shared with the chrome. The row radius is
+   the one exception, as in userChrome.css: highlighted rows inside a
+   popup take half the popup's radius, so they sit concentric in it. */
 :root {
   --uc-radius-surface: calc(var(--uc-rounded) * var(--uc-border-radius));
+  --uc-radius-row: calc(var(--uc-radius-surface) / 2);
 }
 
 
@@ -65,6 +75,69 @@
   }
 }
 
+
+/* ==========================================================================
+   BLANK PAGES – fresh tab and about:blank
+   Firefox paints an empty document in a compiled-in canvas colour (dark:
+   #1c1b22). No pref reaches it for normal content, PreferenceSheet.cpp
+   takes the stand-in colours there. A background on the document itself
+   does reach it, because it propagates to the canvas. Two documents look
+   the same on screen and need separate rules:
+   - The fresh tab with Firefox Home switched off. Its URL is about:newtab
+     (blanktab.html in the privileged about process), not about:blank.
+     Websites cannot embed it, so the rule is unconditional. The :not()
+     leaves Firefox Home alone, that page paints its own ground. No
+     :empty here: the blank tab's body holds a newline.
+   - Literal about:blank: typed into the urlbar or set as a blank
+     homepage. The same URL is every empty iframe on the
+     web, including each one that is still loading, and CSS cannot tell
+     top level from frame (the unobservable-document() function is
+     gone). A background would therefore paint boxes into websites. A
+     backdrop-filter does not: it recolours what lies behind it, and only
+     the top-level document has an opaque canvas behind it, a frame's is
+     see-through. Two parts:
+       1. The identity filter on the root makes the document its own
+          backdrop root. Without it Firefox lets the filter below read
+          the page around an iframe and paints the iframe after all.
+       2. The pseudo-element covers the viewport and turns the canvas
+          into --uc-blank-filter. A filter cannot take a colour, so the
+          base colour is spelled as a chain: brightness(0) makes black,
+          invert(x) lifts it to the grey level x, sepia and hue-rotate
+          tint it for the light scheme.
+     body:empty limits both to documents nobody has filled, a style query
+     on body reads --uc-blank-canvas from :root. Measured on 153 ESR and
+     160 against a page with that background: same colour on top level,
+     empty, filled and loading iframes untouched. If a later Firefox moves
+     its backdrop roots, about:blank either falls back to the stock colour
+     or iframes get painted. Set --uc-blank-canvas: 0 then.
+   The flash while a new tab loads is neither document, that is
+   --tabpanel-background-color in userChrome.css.
+   Sitting above PALETTE is fine: var() resolves at computed-value time,
+   so the light scheme swaps in with it.
+   ========================================================================== */
+
+@-moz-document url("about:newtab") {
+  body:not(.activity-stream) {
+    background-color: var(--uc-color-base) !important;
+  }
+}
+
+@-moz-document url("about:blank") {
+  :root:has(> body:empty) {
+    backdrop-filter: opacity(1);
+  }
+  @container style(--uc-blank-canvas: 1) {
+    body:empty::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      backdrop-filter: var(--uc-blank-filter);
+    }
+  }
+}
+
+
 /* ==========================================================================
    PRIVILEGED PAGES – all of about: (Gruvbox Dark / Gruvbox Light)
 
@@ -80,9 +153,11 @@
    about:newtab / about:home do match the about: prefix: their token-driven
    parts (customise panel, search field, selection ring) follow the palette
    (seen in issue #50); the page ground itself is set in the NEW TAB block
-   above. Known unreachable: about:blank (compiled-in canvas colour).
-   Both the legacy --in-content-* names and the design tokens are set, so
-   older pages and token renames stay covered.
+   above. about:blank and the blank fresh tab have no tokens at all, they
+   are painted in the BLANK PAGES block.
+   Only the design tokens count: the legacy --in-content-* names are gone
+   from every supported Firefox. Two of them survive as FoxOne's own
+   variables for the about:downloads rule.
    ========================================================================== */
 
 /* The chrome:// prefix covers the in-content SUBDIALOGS (site permissions,
@@ -90,13 +165,20 @@
    are separate documents in an iframe, so the about: prefix never matches
    them, and they kept the full Nova violet. Same token system, same cure.
    The clear-data dialog lives outside that folder since its _v2 rewrite
-   (chrome://browser/content/sanitize_v2.xhtml) and needs its own prefix. */
-@-moz-document url-prefix("about:"), url-prefix("chrome://browser/content/preferences/"), url-prefix("chrome://browser/content/sanitize") {
+   (chrome://browser/content/sanitize_v2.xhtml) and needs its own prefix,
+   as do the two other subdialogs preferences opens from elsewhere: the
+   helper-app picker behind Applications > "Use other…" (toolkit's
+   appPicker.xhtml, issue #95) and the add-search-engine dialog. The
+   screenshot preview (after "Save visible" / "Save full page") is the
+   same kind of tab dialog, chrome://browser/content/screenshots/
+   screenshots-preview.html; its Download moz-button is type="primary".
+   The region-selection overlay is not a document at all, see SCREENSHOT
+   OVERLAY at the end of the file. */
+@-moz-document url-prefix("about:"), url-prefix("chrome://browser/content/preferences/"), url-prefix("chrome://browser/content/sanitize"), url-prefix("chrome://global/content/appPicker"), url-prefix("chrome://browser/content/search/addEngine"), url-prefix("chrome://browser/content/screenshots/") {
   /* Every rule below reads --uc-color-* from the PALETTE block and follows
      the light scheme with it. */
   :root {
     /* Page backgrounds */
-    --in-content-page-background: var(--uc-color-base) !important;
     --background-color-canvas: var(--uc-color-base) !important;
     /* Cards, message bars and info boxes sit flat on the canvas, same
        tone as the page; borders do the grouping. Under Nova the message
@@ -144,9 +226,9 @@
     --button-background-color-primary-disabled: color-mix(in srgb, var(--uc-color-accent) 40%, var(--uc-color-base)) !important;
     --text-color: var(--uc-color-text) !important;
 
-    /* Legacy in-content names (pre-token pages) */
-    --in-content-accent-color: var(--uc-color-accent) !important;
-    --in-content-accent-color-active: var(--uc-color-accent) !important;
+    /* Legacy in-content names. No supported Firefox defines or reads them
+       any more. These two stay because a FoxOne rule further down reads
+       them. */
     --in-content-item-selected: var(--uc-color-accent) !important;
     --in-content-item-selected-text: var(--uc-color-base) !important;
   }
@@ -199,6 +281,15 @@
     --toolbarbutton-border-radius: var(--uc-radius-surface) !important;
     --input-text-border-radius: var(--uc-radius-surface) !important;
     --input-search-border-radius: var(--uc-radius-surface) !important;
+    /* Popup menus (panel-list: the about:addons gear menu and the "…"
+       menu on each add-on card). Under Nova the shell rounds at
+       --popup-border-radius (xlarge) and the hovered rows at
+       --border-radius-large, so they stayed round on square pages
+       (issue #103). panel-list and panel-item only reference these two
+       on their host, so :root reaches them. Shell and row get the same
+       pairing as the chrome popups. */
+    --panel-border-radius: var(--uc-radius-surface) !important;
+    --panel-menuitem-border-radius: var(--uc-radius-row) !important;
   }
   /* Dropdowns re-declare their radius on the host (moz-select.tokens.css),
      same host-level treatment as the box family below. */
@@ -491,4 +582,33 @@ html[mozdisallowselectionprint] .editToolbar {
    title hover colour. */
 html[mozdisallowselectionprint] .toolbarButton.labeled {
   --doorhanger-hover-color: var(--uc-tab-hover-text) !important;
+}
+
+
+/* ==========================================================================
+   SCREENSHOT OVERLAY – the button bar under a dragged selection
+
+   Firefox draws the selection UI as anonymous content into the page, in a
+   shadow root that imports common.css. common-shared.css declares the
+   whole token set again on that root's :host(.anonymous-content-host),
+   which user sheets cannot reach. Repointing --color-accent-primary
+   further down does nothing: a var() inside a custom property resolves on
+   the element that declares it, so --button-background-color-primary and
+   --button-border (Nova: border colour = accent) arrive as finished violet.
+   Hence real properties on the buttons instead of tokens. The palette
+   variables come with fallbacks in case they don't inherit into the
+   overlay. Primary keeps the accent in every state, like the chrome;
+   plain buttons get the neutral hairline instead of Nova's accent ring. */
+
+#buttons-container .screenshots-button {
+  border-color: var(--uc-color-border, #504945) !important;
+}
+#buttons-container .screenshots-button.primary,
+#buttons-container .screenshots-button.primary:is(:hover, :active) {
+  background-color: var(--uc-color-accent, #fabd2f) !important;
+  border-color: var(--uc-color-accent, #fabd2f) !important;
+  color: var(--uc-color-base, #282828) !important;
+}
+#buttons-container .screenshots-button:focus-visible {
+  outline-color: var(--uc-color-accent, #fabd2f) !important;
 }

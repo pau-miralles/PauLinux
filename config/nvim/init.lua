@@ -568,6 +568,7 @@ ls.add_snippets("tex", {
   math_i("limn", t("\\lim_{n\\to\\infty} ")),
   math_i("limx", t("\\lim_{x\\to\\infty} ")),
   math_i("qq", t("\\qquad ")),
+  math_i("!=", t("\\neq ")),
   math_i(">=", t("\\geqslant ")),
   math_i("<=", t("\\leqslant ")),
   math_i("@a", t("\\alpha ")),
