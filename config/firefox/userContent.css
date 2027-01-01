@@ -1,3 +1,15 @@
+:root {
+  /* Unset FoxOne palette variables */
+  --uc-color-base: initial !important;
+  --uc-color-surface: initial !important;
+  --uc-color-accent: initial !important;
+  --uc-color-text: initial !important;
+  --uc-color-hover: initial !important;
+  --uc-color-border: initial !important;
+  --uc-tab-hover-text: initial !important;
+  --uc-blank-filter: initial !important;
+}
+
 * {
   border-radius: 0px !important;
   box-shadow: none !important;

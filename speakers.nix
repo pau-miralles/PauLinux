@@ -12,18 +12,9 @@ let
       [ -n "$id" ] || { echo "effect_input.fw_speakers not found" >&2; exit 1; }
       cur="$(pw-metadata -n filters "$id" filter.smart.disabled 2>/dev/null \
         | sed -n "s/.*value:'\([^']*\)'.*/\1/p" | head -n1 || true)"
-      if [ "$cur" = true ]; then state=OFF; else state=ON; fi
-      set_dsp() {
-        pw-metadata -n filters "$id" filter.smart.disabled "$1" Spa:String:JSON >/dev/null
-        echo "Speaker DSP: $2"
-      }
-      case "''${1:-toggle}" in
-        on)     set_dsp false ON ;;
-        off)    set_dsp true OFF ;;
-        toggle) if [ "$cur" = true ]; then set_dsp false ON; else set_dsp true OFF; fi ;;
-        status) echo "Speaker DSP: $state" ;;
-        *)      echo "Usage: dsp [on|off|toggle|status]" >&2; exit 1 ;;
-      esac
+      if [ "$cur" = true ]; then disabled=false state=ON; else disabled=true state=OFF; fi
+      pw-metadata -n filters "$id" filter.smart.disabled "$disabled" Spa:String:JSON >/dev/null
+      echo "Speaker DSP: $state"
     '';
   };
 in

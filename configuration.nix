@@ -15,7 +15,7 @@
     kernelPackages = pkgs.linuxPackages_latest;
     kernelParams = [
       "quiet"                       # Reduces kernel output
-      "systemd.show_status=auto"    # ONLY show systemd status if a service fails or is slow
+      "systemd.show_status=auto"    # Only show systemd status if a service fails or is slow
       "rd.systemd.show_status=auto" # Same as above, but for the very start (initrd)
       "rd.udev.log_level=3"         # Keep udev quiet unless it breaks
       "udev.log_priority=3"
@@ -24,7 +24,7 @@
       "tpm.tpm_do_selftest=0"       # Skips TPM test
       "amdgpu.fastboot=1"           # Skips flicker/logo transitions
       "fbcon=nodefer"               # Tells the kernel to take the screen immediately
-      "ttm.pages_limit=6815744"
+      "ttm.pages_limit=6815744"     # Allow graphics memory management to use up to 26 GiB
     ];
     blacklistedKernelModules = [
       "sp5100_tco"
@@ -180,15 +180,11 @@
     cursor.package = pkgs.posy-cursors;
     cursor.name = "Posy_Cursor";
     cursor.size = 32;
-    # opacity.desktop = 0.8;
-    # opacity.popups = 0.8;
-    # opacity.terminal = 0.7;
   };
 
   specialisation.light.configuration = {
     stylix.polarity = lib.mkForce "light";
     stylix.base16Scheme = lib.mkForce ./config/theme/light.yaml;
-    # stylix.opacity.terminal = lib.mkForce 0.9;
   };
   security.sudo.extraRules = [
     {

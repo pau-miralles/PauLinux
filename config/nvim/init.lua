@@ -217,18 +217,6 @@ vim.api.nvim_create_autocmd("BufWritePre", {
   end,
 })
 
--- LaTeX text styles
-vim.api.nvim_create_autocmd("FileType", {
-  group = augroup,
-  pattern = "tex",
-  callback = function()
-    local opts = { buffer = true, silent = true }
-    vim.keymap.set("x", "<C-b>", "c\\textbf{<C-r>\"}<Esc>", opts)
-    vim.keymap.set("x", "<C-i>", "c\\textit{<C-r>\"}<Esc>", opts)
-    vim.keymap.set("x", "<C-m>", "c\\verb|<C-r>\"|<Esc>", opts)
-  end,
-})
-
 -- 2-Space Indentation
 vim.api.nvim_create_autocmd("FileType", {
   group = augroup,
@@ -270,6 +258,18 @@ if vim.env.TMUX ~= nil then
   })
 end
 
+-- LaTeX text styles
+vim.api.nvim_create_autocmd("FileType", {
+  group = augroup,
+  pattern = "tex",
+  callback = function()
+    local opts = { buffer = true, silent = true }
+    vim.keymap.set("x", "<C-b>", "c\\textbf{<C-r>\"}<Esc>", opts)
+    vim.keymap.set("x", "<C-i>", "c\\textit{<C-r>\"}<Esc>", opts)
+    vim.keymap.set("x", "<C-m>", "c\\verb|<C-r>\"|<Esc>", opts)
+  end,
+})
+
 -- Sync Zathura scroll to cursor position
 vim.api.nvim_create_autocmd("CursorHold", {
   group = augroup,
@@ -288,159 +288,14 @@ vim.api.nvim_create_autocmd("CursorHold", {
   end,
 })
 
---============================ PLUGINS =============================--
-vim.pack.add({
-  "https://github.com/echasnovski/mini.nvim",
-  "https://github.com/christoomey/vim-tmux-navigator",
-  "https://github.com/vimpostor/vim-tpipeline",
-  "https://github.com/folke/persistence.nvim",
-  "https://github.com/folke/flash.nvim",
-  "https://github.com/lewis6991/gitsigns.nvim",
-  "https://github.com/rachartier/tiny-inline-diagnostic.nvim",
-  "https://github.com/neovim/nvim-lspconfig",
-  "https://github.com/lervag/vimtex",
-  "https://github.com/let-def/texpresso.vim",
-  "https://github.com/L3MON4D3/LuaSnip",
-})
-
-require('gitsigns').setup()
-require('tiny-inline-diagnostic').setup()
-require('mini.icons').setup()
-require('mini.indentscope').setup()
-require('mini.pairs').setup()
-require('mini.map').setup()
-require('mini.surround').setup()
-require('mini.completion').setup()
-require('mini.cursorword').setup()
-require('mini.move').setup()
-require('mini.cmdline').setup()
-
-require('mini.statusline').setup()
-MiniStatusline.section_fileinfo = function() return '' end
-MiniStatusline.section_filename = function() return '' end
-MiniStatusline.section_location = function()
-  local mode = vim.fn.mode()
-  local recording_reg = vim.fn.reg_recording()
-  local macro = recording_reg ~= "" and ("󰑊 REC @" .. recording_reg .. " ") or ""
-  local visual = ""
-  if mode:find('[Vv\22]') then
-    local starts = vim.fn.line('v')
-    local ends = vim.fn.line('.')
-    local lines = math.abs(ends - starts) + 1
-    local wc = vim.fn.wordcount()
-    local chars = wc.visual_chars or 0
-    visual = string.format("[%dL, %dC] ", lines, chars)
-  end
-  local location = '%l:%v'
-  return macro .. visual .. location
-end
-
-require('mini.tabline').setup({
-  format = function(buf_id, label)
-    return MiniTabline.default_format(buf_id, label)
-      .. (vim.bo[buf_id].modified and '● ' or '')
+-- No treesitter on .tex
+vim.api.nvim_create_autocmd("FileType", {
+  group = augroup,
+  callback = function(ev)
+    if vim.bo[ev.buf].filetype ~= "tex" then
+      pcall(vim.treesitter.start, ev.buf) -- Attach Treesitter parser
+    end
   end,
-})
-
-local hipatterns = require('mini.hipatterns')
-hipatterns.setup({
-  highlighters = {
-    fixme = { pattern = '%f[%w]()FIXME()%f[%W]', group = 'MiniHipatternsFixme' },
-    todo  = { pattern = '%f[%w]()TODO()%f[%W]',  group = 'MiniHipatternsTodo'  },
-    note  = { pattern = '%f[%w]()NOTE()%f[%W]',  group = 'MiniHipatternsNote'  },
-    hex_color = hipatterns.gen_highlighter.hex_color(),
-  },
-})
-
-local miniclue = require('mini.clue')
-miniclue.setup({
-  window = {
-    delay = 250,
-    config = { width = 'auto', },
-  },
-  triggers = {
-    { mode = { 'n', 'x' }, keys = '<Leader>' },
-    { mode = 'n', keys = '[' },
-    { mode = 'n', keys = ']' },
-    { mode = 'i', keys = '<C-x>' },
-    { mode = { 'n', 'x' }, keys = 'g' },
-    { mode = { 'n', 'x' }, keys = "'" },
-    { mode = { 'n', 'x' }, keys = '`' },
-    { mode = { 'n', 'x' }, keys = '"' },
-    { mode = { 'i', 'c' }, keys = '<C-r>' },
-    { mode = 'n', keys = '<C-w>' },
-    { mode = { 'n', 'x' }, keys = 'z' },
-  },
-  clues = {
-    { mode = 'n', keys = '<Leader>b', desc = '+Buffer' },
-    { mode = 'n', keys = '<Leader>s', desc = '+Set' },
-    { mode = 'n', keys = '<Leader>p', desc = '+Persistence' },
-    miniclue.gen_clues.square_brackets(),
-    miniclue.gen_clues.builtin_completion(),
-    miniclue.gen_clues.g(),
-    miniclue.gen_clues.marks(),
-    miniclue.gen_clues.registers(),
-    miniclue.gen_clues.windows(),
-    miniclue.gen_clues.z(),
-  },
-})
-
-local pick = require('mini.pick')
-pick.setup({
-  source = {
-    show = pick.default_show,
-  },
-  window = {
-    config = function()
-      local height = math.floor(0.618 * vim.o.lines)
-      local width = math.floor(0.618 * vim.o.columns)
-      return {
-        anchor = 'NW',
-        height = height,
-        width = width,
-        row = math.floor(0.5 * (vim.o.lines - height)),
-        col = math.floor(0.5 * (vim.o.columns - width)),
-      }
-    end,
-  },
-})
-
-local minifiles = require("mini.files")
-minifiles.setup({
-  windows = {
-    preview = true,
-  },
-})
-vim.keymap.set("n", "<leader>e", function()
-  minifiles.open(vim.api.nvim_buf_get_name(0), true)
-end, { desc = "File Explorer" })
-vim.keymap.set("n", "<leader><space>", "<cmd>Pick files<cr>", { desc = "Find Files" })
-vim.keymap.set("n", "<leader>f", "<cmd>Pick grep_live<cr>", { desc = "Live Grep" })
-vim.keymap.set("n", "<leader>m", "<Cmd>lua MiniMap.toggle()<CR>", { desc = "Map" })
-vim.keymap.set("n", "<leader>bb", "<cmd>Pick buffers<cr>", { desc = "Show Buffers" })
-
-local pers = require("persistence")
-pers.setup()
-vim.keymap.set("n", "<leader>ps", function() pers.load() end, { desc = "Restore Session" })
-vim.keymap.set("n", "<leader>pS", function() pers.select() end, { desc = "Select Session" })
-vim.keymap.set("n", "<leader>pl", function() pers.load({ last = true })
-  end, { desc = "Restore Last Session" })
-vim.keymap.set("n", "<leader>pd", function()pers.stop()
-  end, { desc = "Don't Save Current Session" })
-
-require("flash").setup({ modes = { char = { enabled = false } } })
-vim.keymap.set({ "n", "x", "o" }, "f", function() require("flash").jump()
-  end, { desc = "Flash Jump" })
-
-vim.lsp.enable({
-  'pyright',
-  'nixd',
-  'clangd',
-  'html',
-  'cssls',
-  'arduino_language_server',
-  'jdtls',
-  'texlab',
 })
 
 --============================ VimTeX =============================--
@@ -450,182 +305,8 @@ vim.g.tex_flavor = 'latex'
 vim.o.conceallevel = 1
 vim.g.tex_conceal = 'abdmg'
 vim.g.vimtex_quickfix_open_on_warning = 0
--- LuaSnip
-local ls = require("luasnip")
-local s = ls.snippet
-local t = ls.text_node
-local i = ls.insert_node
-local f = ls.function_node
-local fmta = require("luasnip.extras.fmt").fmta
-local fmt = require("luasnip.extras.fmt").fmt
-local rep = require("luasnip.extras").rep
-local line_begin = require("luasnip.extras.expand_conditions").line_begin
--- Enable Autosnippets
-ls.setup({
-  enable_autosnippets = true,
-  updateevents = "TextChanged,TextChangedI",
-})
--- Expand or jump through snippet placeholders using Tab/Shift-Tab
-vim.keymap.set({"i", "s"}, "<Tab>", function()
-  if ls.expand_or_jumpable() then
-    ls.expand_or_jump()
-  else
-    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Tab>", true, false, true), "n", true)
-  end
-end, {silent = true, desc = "LuaSnip expand/jump"})
 
-vim.keymap.set({"i", "s"}, "<S-Tab>", function()
-  if ls.jumpable(-1) then
-    ls.jump(-1)
-  end
-end, {silent = true, desc = "LuaSnip jump back"})
 
--- Stop LuaSnip sessions when leaving insert mode
-vim.api.nvim_create_autocmd("InsertLeave", {
-  callback = function()
-    local buf = vim.api.nvim_get_current_buf()
-    if not ls.session.jump_active then
-      while ls.session.current_nodes[buf] do
-        ls.unlink_current()
-      end
-    end
-  end,
-})
-
--- Other snippets
-ls.add_snippets("java", {
-  s("sou", fmta("System.out.println(<>);", { i(1) })),
-})
-
-ls.add_snippets("cpp", {
-  s("cin", fmt("cin >> {};", { i(1) })),
-  s("cou", fmt("cout << {} << '\\n';", { i(1) })),
-
-  s("plan", {
-    t({
-      "#include <bits/stdc++.h>",
-      "using namespace std;",
-      "",
-      "void solve() {",
-      "    "
-    }),
-    i(1, ""),
-    t({
-      "",
-      "}",
-      "",
-      "int main() {",
-      "    ios_base::sync_with_stdio(false);",
-      "    cin.tie(nullptr);",
-      "",
-      "    int t; cin >> t;",
-      "    while (t--) {",
-      "        solve();",
-      "    }",
-      "}"
-    }),
-    i(0),
-  }),
-})
-
--- Context Helper: Only trigger certain snippets in math mode
-local function in_mathzone()
-  return vim.fn["vimtex#syntax#in_mathzone"]() == 1
-end
-
-local function math_i(trig, nodes)
-  return s(
-    { trig = trig, snippetType = "autosnippet", wordTrig = false },
-    nodes,
-    { condition = in_mathzone }
-  )
-end
-
--- LaTeX SNIPPETS
-ls.add_snippets("tex", {
-  -- mk: Inline Math
-  s({ trig = "mk", snippetType = "autosnippet" },
-    fmta([[\(<>\)<>]], { i(1), i(0) })
-  ),
-  -- dm: Display Math
-  s({ trig = "dm", snippetType = "autosnippet" },
-    fmta([[
-\[
-  <>
-\]<>]], { i(1), i(0) })
-  ),
-
-  math_i("//", fmta("\\frac{<>}{<>}<>", { i(1), i(2), i(0) })),
-  math_i("sc", t("^2 ")),
-  math_i("cb", t("^3 ")),
-  math_i("^^", fmta("^{<>}<>", { i(1), i(0) })),
-  math_i("__", fmta("_{<>}<>", { i(1), i(0) })),
-  math_i("bb", fmta("\\mathbb{<>}<>", { i(1), i(0) })),
-  math_i("mc", fmta("\\mathcal{<>}<>", { i(1), i(0) })),
-  math_i("ooo", t("\\infty ")),
-  math_i("...", t("\\dots ")),
-  math_i("·", t("\\cdot ")),
-  math_i("limn", t("\\lim_{n\\to\\infty} ")),
-  math_i("limx", t("\\lim_{x\\to\\infty} ")),
-  math_i("qq", t("\\qquad ")),
-  math_i("!=", t("\\neq ")),
-  math_i(">=", t("\\geqslant ")),
-  math_i("<=", t("\\leqslant ")),
-  math_i("@a", t("\\alpha ")),
-  math_i("@b", t("\\beta ")),
-  math_i("@g", t("\\gamma ")),
-  math_i("@d", t("\\delta ")),
-  math_i("@e", t("\\varepsilon ")),
-  math_i("@l", t("\\lambda ")),
-  math_i("@p", t("\\varphi ")),
-  -- Auto-subscript: a1 -> a_1
-  s({ trig = "([a-zA-Z])(%d)", trigEngine = "pattern", snippetType = "autosnippet", wordTrig = false },
-    f(function(_, snip)
-      return snip.captures[1] .. "_" .. snip.captures[2]
-    end),
-    { condition = in_mathzone }
-  ),
-  -- Auto-subscript: a_12 -> a_{12}
-  s({ trig = "([a-zA-Z])_(%d%d)", trigEngine = "pattern", snippetType = "autosnippet", wordTrig = false },
-    f(function(_, snip)
-      return snip.captures[1] .. "_{" .. snip.captures[2] .. "}"
-    end),
-    { condition = in_mathzone }
-  ),
-  -- Vector postfix: Auto-expands \w+,. or \w+., into \vec{\w+}
-  s({ trig = "(%\\?[a-zA-Z]+)%,%.", trigEngine = "pattern", snippetType = "autosnippet", wordTrig = false },
-    f(function(_, snip) return "\\vec{" .. snip.captures[1] .. "}" end),
-    { condition = in_mathzone }
-  ),
-  s({ trig = "(%\\?[a-zA-Z]+)%.%,", trigEngine = "pattern", snippetType = "autosnippet", wordTrig = false },
-    f(function(_, snip) return "\\vec{" .. snip.captures[1] .. "}" end),
-    { condition = in_mathzone }
-  ),
--- beg: Environment (Triggers only at the beginning of a line, mirrors name)
-  s({ trig = "beg", snippetType = "autosnippet" },
-    fmta([[
-      \begin{<>}
-          <>
-      \end{<>}
-    ]], { i(1), i(0), rep(1) }),
-    { condition = line_begin }
-  ),
--- gat: Environment (Triggers only at the beginning of a line)
-  s({ trig = "bga", snippetType = "autosnippet" },
-    fmta([[
-      \begin{gather*}
-          <>
-      \end{gather*}
-    ]], { i(0) }),
-    { condition = line_begin }
-  ),
-})
-
-vim.api.nvim_create_autocmd("FileType", {
-  group = augroup,
-  callback = function(ev)
-    if vim.bo[ev.buf].filetype ~= "tex" then
-      pcall(vim.treesitter.start, ev.buf) -- Attach Treesitter parser
-    end
-  end,
-})
+local nvim_dir = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h")
+dofile(nvim_dir .. "/plugins.lua")
+dofile(nvim_dir .. "/snippets.lua")

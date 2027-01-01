@@ -23,6 +23,25 @@
   --tabstrip-min-height: 22px !important;
   --urlbar-height: 22px !important;
   --uc-row-height: 22px !important;
+
+  /* Unset FoxOne palette variables */
+  --uc-color-base: initial !important;
+  --uc-color-surface: initial !important;
+  --uc-color-accent: initial !important;
+  --uc-color-text: initial !important;
+  --uc-color-hover: initial !important;
+
+  --uc-light-color-base: initial !important;
+  --uc-light-color-surface: initial !important;
+  --uc-light-color-accent: initial !important;
+  --uc-light-color-text: initial !important;
+  --uc-light-color-hover: initial !important;
+
+  --uc-tab-hover-text: initial !important;
+  --uc-light-tab-hover-text: initial !important;
+
+  --uc-color-field: initial !important;
+  --uc-light-color-field: initial !important;
 }
 
 #PanelUI-button {
