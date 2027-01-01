@@ -1,10 +1,10 @@
 { config, pkgs, lib, ... }:
 {
-  imports =
-    [
-      ./hardware-configuration.nix # Include the results of the hardware scan.
-      ./mango.nix
-    ];
+  imports = [
+    ./hardware-configuration.nix # Include the results of the hardware scan.
+    ./mango.nix
+    ./speakers.nix
+  ];
   boot = { # Bootloader
     tmp.cleanOnBoot = true;
     loader.systemd-boot.enable = true;
@@ -24,6 +24,7 @@
       "tpm.tpm_do_selftest=0"       # Skips TPM test
       "amdgpu.fastboot=1"           # Skips flicker/logo transitions
       "fbcon=nodefer"               # Tells the kernel to take the screen immediately
+      "ttm.pages_limit=6815744"
     ];
     blacklistedKernelModules = [
       "sp5100_tco"

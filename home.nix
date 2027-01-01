@@ -152,6 +152,8 @@ in
       bind C-l send-keys 'C-l'
       bind - display-popup -E -w 75% -h 75% "tmux new-session -A -s scratchpad"
       bind -n M-f resize-pane -Z
+      bind -n M-C-h previous-window
+      bind -n M-C-l next-window
 
       # Status Bar (vim-tpipeline)
       set -g status-style "bg=default,fg=#${config.lib.stylix.colors.base0A}"
@@ -250,7 +252,16 @@ in
         fwupdmgr refresh &&
         fwupdmgr update
       '';
-      btm = "btm --battery";
+      btm = ''
+        btm -g --battery \
+        --process_default_sort mem \
+        --process_memory_as_value \
+        --time_delta 30s \
+        --memory_legend top-left \
+        --short_gpu_names \
+        --network_legend top-left \
+        --disk_use_binary_prefix
+      '';
       tf = "tmuxp freeze";
     };
     initExtra = ''
@@ -465,7 +476,17 @@ in
           interval = 60;
           format = "{capacity}% ({time})";
           format-charging = "{capacity}% ({time}) ";
-          on-click = "foot --title=bar --override=font=monospace:size=16 btm --battery";
+          on-click = ''
+            foot --title=bar --override=font=monospace:size=16 \
+            btm -g --battery \
+            --process_default_sort mem \
+            --process_memory_as_value \
+            --time_delta 30s \
+            --memory_legend top-left \
+            --short_gpu_names \
+            --network_legend top-left \
+            --disk_use_binary_prefix
+            '';
         };
         "temperature" = {
           hwmon-path = "/sys/class/hwmon/hwmon6/temp1_input";
